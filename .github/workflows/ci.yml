@@ -86,6 +86,9 @@ jobs:
           $up = $false
           for ($i = 0; $i -lt 360; $i++) {
             if (-not $bat -or $bat.HasExited) {
+              Write-Host "bat exists: $(Test-Path start-windows.bat); size: $((Get-Item start-windows.bat).Length) bytes"
+              Write-Host "bat first line: $(Get-Content start-windows.bat -TotalCount 1)"
+              Write-Host "bat exit code: $(if ($bat) { $bat.ExitCode } else { 'process already gone' })"
               Write-Host "===== start-windows.bat output ====="
               Get-Content "$env:RUNNER_TEMP\bat-out.txt" -ErrorAction SilentlyContinue
               Write-Host "===== start-windows.bat errors ====="
