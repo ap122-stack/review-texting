@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Upcoming texts</h1>
+<p>Texts go out at the time shown, only during sending hours. Cancel any you do not want to send.</p>
+
+<form method="post" action="/queue/run" class="inline-block">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <button>Check queue now</button>
+</form>
+
+{% if rows %}
+<table class="list">
+  <thead><tr><th>Send at</th><th>Type</th><th>Phone</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.send_at|when }}</td>
+      <td>{{ "Reminder" if r.kind == "reminder" else "First text" }}</td>
+      <td>***-***-{{ r.phone_last4 }}</td>
+      <td>
+        <form method="post" action="/queue/{{ r.id }}/cancel" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="small">Cancel</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing is waiting to be sent.</p>
+{% endif %}
+{% endblock %}

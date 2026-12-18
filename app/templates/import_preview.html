@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Preview</h1>
+<p>Nothing is saved until you press <strong>Confirm</strong>.</p>
+
+<table class="counts">
+  <tbody>
+  {% for key in keys %}
+    <tr class="{{ 'good' if key == 'valid' else '' }}">
+      <td>{{ labels[key] }}</td>
+      <td class="num">{{ counts[key] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if not cfg.review_link %}
+<div class="notice">Add your Google review link in <a href="/settings">Settings</a> before texts go out. They will wait in the queue until then.</div>
+{% endif %}
+
+<div class="actions">
+  <form method="post" action="/import/preview/{{ token }}/confirm">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="big go" {{ 'disabled' if counts.valid == 0 }}>Confirm: queue {{ counts.valid }} texts</button>
+  </form>
+  <form method="post" action="/import/preview/{{ token }}/cancel">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="big">Cancel</button>
+  </form>
+</div>
+{% endblock %}

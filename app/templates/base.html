@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Review Texts</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if user %}
+<header class="topbar">
+  <div class="brand">{{ cfg.practice_name }} &middot; Review Texts</div>
+  {% if cfg.live_mode %}
+    <span class="badge live">LIVE: real texts</span>
+  {% else %}
+    <span class="badge demo">DEMO: nothing is sent</span>
+  {% endif %}
+  {% if cfg.paused %}<span class="badge paused">PAUSED</span>{% endif %}
+  <nav>
+    <a href="/">Home</a>
+    <a href="/import">Import</a>
+    <a href="/queue">Queue</a>
+    <a href="/history">History</a>
+    <a href="/optouts">Opt-outs</a>
+    {% if user.role == "admin" %}
+    <a href="/settings">Settings</a>
+    <a href="/users">Users</a>
+    {% endif %}
+    <a href="/help">Help</a>
+  </nav>
+  <span class="who"><a href="/account">{{ user.username }}</a> ({{ user.role }})</span>
+  <form method="post" action="/logout" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="link">Log out</button>
+  </form>
+</header>
+{% endif %}
+<main>
+  {% if flash %}<div class="flash" role="status">{{ flash }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

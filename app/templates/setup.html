@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create your login</h1>
+  <p>This is the first-time setup. Pick a username and a password of at least 12 characters. Write the password down and keep it somewhere safe.</p>
+  <form method="post" action="/setup">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Username <input name="username" required minlength="3" maxlength="40" autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+    <label>Type the password again <input name="password2" type="password" required minlength="12" autocomplete="new-password"></label>
+    <button class="big">Create login</button>
+  </form>
+</section>
+{% endblock %}

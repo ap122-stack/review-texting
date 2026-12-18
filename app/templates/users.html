@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Users</h1>
+<p>The <strong>admin</strong> can change settings, live mode, users and opt-out removals. <strong>Staff</strong> can import, manage the queue, view history and add opt-outs.</p>
+
+<table class="list">
+  <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Change</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.username }}{% if r.id == user.id %} <small>(you)</small>{% endif %}</td>
+      <td>{{ r.role }}</td>
+      <td>{{ "Active" if r.active else "Turned off" }}</td>
+      <td>
+        <form method="post" action="/users/{{ r.id }}/update" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <select name="role">
+            <option value="staff" {{ 'selected' if r.role == 'staff' }}>staff</option>
+            <option value="admin" {{ 'selected' if r.role == 'admin' }}>admin</option>
+          </select>
+          <select name="active">
+            <option value="1" {{ 'selected' if r.active }}>active</option>
+            <option value="0" {{ 'selected' if not r.active }}>turned off</option>
+          </select>
+          <button class="small">Save</button>
+        </form>
+        <form method="post" action="/users/{{ r.id }}/reset-password" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input name="password" type="password" placeholder="new password (12+)" minlength="12" required class="small-input">
+          <button class="small">Set password</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<section class="card">
+  <h2>Add a user</h2>
+  <form method="post" action="/users/add" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Username <input name="username" required minlength="3" maxlength="40"></label>
+    <label>Temporary password (12+ characters) <input name="password" type="password" required minlength="12"></label>
+    <label>Role
+      <select name="role"><option value="staff">staff</option><option value="admin">admin</option></select>
+    </label>
+    <button>Add user</button>
+  </form>
+  <p class="muted">Share the password in person. Ask the user to change it under their username at the top of the page.</p>
+</section>
+{% endblock %}

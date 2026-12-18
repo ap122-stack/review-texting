@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Today</h1>
+
+{% if not cfg.review_link %}
+<div class="notice">No Google review link is set yet. Texts will wait in the queue until you add it in <a href="/settings">Settings</a>.</div>
+{% endif %}
+{% if cfg.live_mode and not (cfg.review_link) %}
+<div class="notice">Live mode is on but the review link is missing.</div>
+{% endif %}
+
+<div class="stats">
+  <a class="stat" href="/queue"><span>{{ counts.queued }}</span>waiting to send</a>
+  <div class="stat"><span>{{ counts.sent_today }}</span>sent today</div>
+  <a class="stat warn" href="/history"><span>{{ counts.failed }}</span>failed</a>
+  <a class="stat" href="/optouts"><span>{{ counts.optouts }}</span>opted out</a>
+  <div class="stat"><span>{{ counts.imports_today }}</span>imports today</div>
+</div>
+
+<div class="actions">
+  <form method="post" action="/pause">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% if cfg.paused %}
+      <button class="big go">Resume Texting</button>
+    {% else %}
+      <button class="big stop">Pause All Texting</button>
+    {% endif %}
+  </form>
+  <a class="button big" href="/import">Import today's visits</a>
+</div>
+
+<p class="muted">
+  Sending hours: {{ "%02d:00"|format(cfg.send_start_hour) }} to {{ "%02d:00"|format(cfg.send_end_hour) }}.
+  Mode: {{ "LIVE" if cfg.live_mode else "DEMO (nothing is sent)" }}.
+</p>
+{% endblock %}

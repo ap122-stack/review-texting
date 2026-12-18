@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Opt-outs</h1>
+<p>Patients on this list never get texts. People who reply STOP are added here (automatically when the Telnyx webhook is set up) and stay here.</p>
+<p class="big-number">{{ rows|length }} on the list</p>
+
+<section class="card">
+  <h2>Add a number</h2>
+  <form method="post" action="/optouts/add" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Phone number <input name="phone" required placeholder="555-555-0123"></label>
+    <button>Add to opt-out list</button>
+  </form>
+</section>
+
+{% if rows %}
+<table class="list">
+  <thead><tr><th>Phone</th><th>Added</th><th>How</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>***-***-{{ r.phone_last4 }}</td>
+      <td>{{ r.created_at|when }}</td>
+      <td>{{ {"sms_stop": "Replied STOP", "staff": "Added by staff"}.get(r.source, r.source) }}</td>
+      <td>
+        {% if user.role == "admin" %}
+        <form method="post" action="/optouts/{{ r.id }}/remove" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <label class="inline"><input type="checkbox" name="confirm" value="yes" required> I have written consent</label>
+          <button class="small danger">Remove</button>
+        </form>
+        {% else %}<span class="muted">Admin only</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<p class="muted">Warning: removing someone from this list means texts can be sent to them again. Only do it when the patient has asked to receive texts again.</p>
+{% endblock %}

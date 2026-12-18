@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Text history</h1>
+<p>Phone numbers are masked. The newest 300 records are shown.</p>
+{% if rows %}
+<table class="list">
+  <thead><tr><th>Time</th><th>Type</th><th>Phone</th><th>Status</th><th>Mode</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ (r.sent_at or r.send_at)|when }}</td>
+      <td>{{ {"initial": "First text", "reminder": "Reminder", "test": "Test"}[r.kind] }}</td>
+      <td>***-***-{{ r.phone_last4 }}</td>
+      <td class="status-{{ r.status }}">{{ r.status|replace("_", " ")|capitalize }}{% if r.error %} <small>({{ r.error }})</small>{% endif %}</td>
+      <td>{{ "Simulated (demo)" if r.mode == "demo" else ("Live" if r.mode == "live" else "") }}</td>
+      <td>
+        {% if r.status == "failed" %}
+        <form method="post" action="/history/{{ r.id }}/retry" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="small">Retry</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No texts yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+
+<section class="card">
+  <h2>Live or demo mode</h2>
+  <p>
+    Current mode: <strong>{{ "LIVE: real texts are sent" if cfg.live_mode else "DEMO: nothing is sent" }}</strong>.
+    Telnyx key: {{ "set (ends in " ~ status.key_tail ~ ")" if status.key_set else "NOT set (demo only)" }}.
+    Sending number: {{ "set" if status.number_set else "NOT set" }}.
+    Reply-STOP webhook: {{ "on" if status.webhook_on else "off (replies can be handled manually)" }}.
+  </p>
+  {% if cfg.live_mode %}
+  <form method="post" action="/settings/live">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="live" value="off">
+    <button class="big">Switch back to DEMO</button>
+  </form>
+  {% else %}
+  <form method="post" action="/settings/live" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="inline"><input type="checkbox" name="confirm" value="yes"> I understand that turning on LIVE sends real text messages to patients.</label>
+    <button class="big stop" name="live" value="on">Turn on LIVE mode</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Send a test text</h2>
+  <p>Enter one staff phone number. In demo mode the text is only simulated.</p>
+  <form method="post" action="/settings/test-text" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Staff phone <input name="phone" required placeholder="555-555-0123"></label>
+    <button>Send test</button>
+  </form>
+</section>
+
+<form method="post" action="/settings" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+
+  <section class="card">
+    <h2>Practice</h2>
+    <label>Practice name <input name="practice_name" required maxlength="80" value="{{ cfg.practice_name }}"></label>
+    <label>Google review link <input name="review_link" type="url" placeholder="https://g.page/r/..." value="{{ cfg.review_link }}"></label>
+    <p class="muted">Get this from your Google Business Profile. It must start with https://</p>
+  </section>
+
+  <section class="card">
+    <h2>Timing</h2>
+    <label>Send first text this many hours after the visit <input name="send_delay_hours" type="number" min="0" max="72" value="{{ cfg.send_delay_hours }}"></label>
+    <label class="inline"><input type="checkbox" name="reminder_enabled" value="1" {{ 'checked' if cfg.reminder_enabled }}> Send one reminder</label>
+    <label>Reminder after this many days <input name="reminder_days" type="number" min="1" max="14" value="{{ cfg.reminder_days }}"></label>
+    <label>Earliest hour to send (0-23) <input name="send_start_hour" type="number" min="0" max="23" value="{{ cfg.send_start_hour }}"></label>
+    <label>Latest hour to send (1-23) <input name="send_end_hour" type="number" min="1" max="23" value="{{ cfg.send_end_hour }}"></label>
+    <label>Do not text the same patient again within (days) <input name="cooldown_days" type="number" min="1" max="365" value="{{ cfg.cooldown_days }}"></label>
+    <label>Keep patient records for (days) <input name="retention_days" type="number" min="1" max="365" value="{{ cfg.retention_days }}"></label>
+    <label>Time zone <input name="timezone" value="{{ cfg.timezone }}"></label>
+    <label class="inline"><input type="checkbox" name="allow_minors" value="1" {{ 'checked' if cfg.allow_minors }}> Allow texting patients under 18 (default: NO)</label>
+  </section>
+
+  <section class="card">
+    <h2>First text message</h2>
+    <textarea name="message_template" id="t1" rows="4" required>{{ cfg.message_template }}</textarea>
+    <p class="muted"><span id="c1">{{ chars }}</span> characters, about {{ segments }} SMS segment(s). Keep it short. Do not add health details.</p>
+    <p class="muted">Placeholders: {first_name} {practice_name} {review_link}. The message must include {review_link} and STOP.</p>
+  </section>
+
+  <section class="card">
+    <h2>Reminder message</h2>
+    <textarea name="reminder_template" id="t2" rows="4" required>{{ cfg.reminder_template }}</textarea>
+    <p class="muted"><span id="c2">{{ rchars }}</span> characters, about {{ rsegments }} SMS segment(s).</p>
+  </section>
+
+  <button class="big">Save settings</button>
+</form>
+
+<script>
+  function counter(areaId, outId) {
+    const area = document.getElementById(areaId);
+    const out = document.getElementById(outId);
+    if (!area || !out) return;
+    const update = () => {
+      const n = area.value.length;
+      out.textContent = n;
+    };
+    area.addEventListener("input", update);
+  }
+  counter("t1", "c1");
+  counter("t2", "c2");
+</script>
+{% endblock %}

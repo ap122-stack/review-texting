@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import Athena visits</h1>
+<section class="card">
+  <p>Choose the daily CSV exported from Athena. You will see a preview before anything is saved.</p>
+  <form method="post" action="/import/upload" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="file" name="file" accept=".csv,text/csv" required class="file">
+    <button class="big">Upload and preview</button>
+  </form>
+  <p class="muted">Only the phone number, visit date, visit time (optional), and texting consent are used. Names are kept only to say hello. Read <a href="/help">Help</a> first if unsure.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+# Secrets and local settings: never commit
+.env
+.env.*
+!.env.example
+
+# Patient data and exports: never commit
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+data/
+exports/
+backups/
+imports/
+logs/
+*.log
+*.csv
+!sample-data/fake_patients.csv
+*.zip
+
+# Python / tooling
+.venv/
+venv/
+__pycache__/
+.pytest_cache/

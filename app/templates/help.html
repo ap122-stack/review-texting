@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Help</h1>
+
+<section class="card">
+  <h2>Every day (about 2 minutes)</h2>
+  <ol class="steps">
+    <li>Export the completed visits CSV from Athena. See <code>docs/ATHENA_EXPORT.md</code>.</li>
+    <li>Open <a href="/import">Import</a>, choose the file, and press <strong>Upload and preview</strong>.</li>
+    <li>Check the numbers. Press <strong>Confirm</strong>.</li>
+    <li>Look at <a href="/queue">Queue</a> and <a href="/history">History</a> to see what was sent.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Things to know</h2>
+  <ul>
+    <li>Every patient gets the same message. Do not pick which patients get the review link.</li>
+    <li>Never offer gifts, discounts, or prizes for reviews.</li>
+    <li>Never put health details, diagnoses, or visit reasons in a message.</li>
+    <li>If a patient replies STOP, they are removed from texting forever. Only remove them from <a href="/optouts">Opt-outs</a> if they ask to be texted again, and check the box that confirms their consent.</li>
+    <li>Use <strong>Pause All Texting</strong> at the top of the home page to stop everything at once.</li>
+    <li>DEMO means nothing is sent. The top bar shows which mode you are in.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Problems?</h2>
+  <ul>
+    <li><strong>Import says columns are missing:</strong> ask whoever runs Athena reports to include the columns in <code>docs/ATHENA_EXPORT.md</code>.</li>
+    <li><strong>Texts are waiting:</strong> check the review link in Settings and the sending hours.</li>
+    <li><strong>Text failed:</strong> open History and press Retry, or call your IT helper.</li>
+    <li><strong>Log out when you leave the computer.</strong></li>
+  </ul>
+</section>
+{% endblock %}

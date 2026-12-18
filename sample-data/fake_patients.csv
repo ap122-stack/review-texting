@@ -1,0 +1,12 @@
+first_name,last_name,mobile_phone,visit_date,visit_time,provider_name,location_name,texting_consent,patient_id,date_of_birth
+Alex,Rivera,(555) 555-0101,2026-12-10,09:30,Dr. Sample,Main Office,yes,FAKE1001,1980-04-02
+Jordan,Lee,555-555-0102,2026-12-10,10:15,Dr. Sample,Main Office,yes,FAKE1002,1975-09-11
+Sam,Patel,555-555-0103,2026-12-10,11:00,Dr. Sample,Main Office,no,FAKE1003,1990-01-20
+Casey,Nguyen,,2026-12-10,13:00,Dr. Sample,Main Office,yes,FAKE1004,1985-06-30
+Morgan,Brooks,555-555-0105,2026-12-10,14:30,Dr. Sample,Main Office,yes,FAKE1005,2012-03-14
+Taylor,Kim,555-555-0106,2026-12-11,08:45,Dr. Sample,Branch Clinic,Y,FAKE1006,1969-12-05
+Riley,Ortiz,555-555-0107,2026-12-11,09:10,Dr. Sample,Branch Clinic,yes,FAKE1007,1992-02-14
+Riley,Ortiz,555-555-0107,2026-12-11,09:10,Dr. Sample,Branch Clinic,yes,FAKE1007,1992-02-14
+Drew,Fischer,555-555-0108,2026-12-11,15:00,Dr. Sample,Main Office,yes,FAKE1008,1970-07-07
+Jamie,Okafor,555-555-0109,2026-12-11,16:20,Dr. Sample,Main Office,no,FAKE1009,1988-11-23
+Lee,Test,555-555-0110,13/45/2026,10:00,Dr. Sample,Main Office,yes,FAKE1010,1979-08-08
