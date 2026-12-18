@@ -92,7 +92,8 @@ jobs:
               throw "The app did not answer on port 8000. Batch file exited: $($bat.HasExited). Output is printed above."
             }
             Write-Host "The app is answering on port 8000."
-            python scripts/smoke_demo.py http://127.0.0.1:8000
+            # Use the virtual environment that start-windows.bat created (it has httpx installed).
+            .\.venv\Scripts\python.exe scripts/smoke_demo.py http://127.0.0.1:8000
             if ($LASTEXITCODE -ne 0) { throw "Demo flow check failed." }
           }
           finally {
