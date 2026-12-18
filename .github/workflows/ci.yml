@@ -86,7 +86,11 @@ jobs:
           $up = $false
           for ($i = 0; $i -lt 360; $i++) {
             if (-not $bat -or $bat.HasExited) {
-              throw "start-windows.bat stopped early. See the start-windows-bat-output artifact."
+              Write-Host "===== start-windows.bat output ====="
+              Get-Content "$env:RUNNER_TEMP\bat-out.txt" -ErrorAction SilentlyContinue
+              Write-Host "===== start-windows.bat errors ====="
+              Get-Content "$env:RUNNER_TEMP\bat-err.txt" -ErrorAction SilentlyContinue
+              throw "start-windows.bat stopped early. The output is printed above."
             }
             try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/setup | Out-Null; $up = $true; break }
             catch { Start-Sleep -Seconds 5 }
