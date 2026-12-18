@@ -158,7 +158,11 @@ jobs:
       - name: Step 5 - run the app in the foreground for 60 seconds
         shell: pwsh
         run: |
-          & .\.venv\Scripts\python.exe run_app.py 2>&1 | ForEach-Object { $_ } &
+          $app = Start-Process -FilePath .\.venv\Scripts\python.exe -ArgumentList "run_app.py" `
+            -RedirectStandardOutput "$env:RUNNER_TEMP\app-out.txt" -RedirectStandardError "$env:RUNNER_TEMP\app-err.txt" `
+            -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 60
-          try { (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/setup).StatusCode } catch { "request failed: $($_.Exception.Message)" }
-          Get-Job | Stop-Job -PassThru | Remove-Job
+          "app exited early: $($app.HasExited)"
+          try { "http status: " + (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/setup).StatusCode } catch { "request failed: $($_.Exception.Message)" }
+          Get-Content "$env:RUNNER_TEMP\app-err.txt" -ErrorAction SilentlyContinue
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
