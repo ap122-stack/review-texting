@@ -41,6 +41,15 @@ Record each result as PASS, FAIL, or NOTE, with the date and your name. Send FAI
 | 33 | Try a folder path with `&` or `%` removed, e.g. copy to `C:\Temp\Review Texts` and run | Starts normally | |
 | 34 | Antivirus or Windows Defender prompt for the app | Note what appears; allow only if IT approves | |
 
+## Automated Windows checks (GitHub Actions)
+
+The **CI (Windows)** workflow runs on every push to `main` and every pull request:
+
+- **Tests and demo flow:** installs requirements, runs the secret scan and `pytest`, starts `run_app.py`, and runs the fake-data demo check (`scripts/smoke_demo.py`).
+- **start-windows.bat end to end:** runs the real start script, waits for the app, runs the same demo check, then stops it.
+
+These cover steps 3 to 7 and 18 to 21 partly. They do not replace the manual steps: browser behaviour, Windows Defender prompts, firewall prompts, and the Windows-only `.bat` details still need a person on a real PC.
+
 ## Running tests by hand on Windows
 
 ```bat
