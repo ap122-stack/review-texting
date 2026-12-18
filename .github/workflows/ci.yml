@@ -73,14 +73,21 @@ jobs:
           New-Item -ItemType File -Path $empty -Force | Out-Null
           $bat = Start-Process -FilePath cmd.exe -ArgumentList "/c", "start-windows.bat" `
             -WorkingDirectory $env:GITHUB_WORKSPACE -RedirectStandardInput $empty `
+            -RedirectStandardOutput "$env:RUNNER_TEMP\bat-out.txt" `
+            -RedirectStandardError "$env:RUNNER_TEMP\bat-err.txt" `
             -PassThru -WindowStyle Hidden
           "BAT_PID=$($bat.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Wait until the app answers on port 8000
         shell: pwsh
         run: |
+          # $bat is not available in this step; find the batch process by its PID instead.
+          $bat = Get-Process -Id $env:BAT_PID -ErrorAction SilentlyContinue
           $up = $false
           for ($i = 0; $i -lt 360; $i++) {
+            if (-not $bat -or $bat.HasExited) {
+              throw "start-windows.bat stopped early. See the start-windows-bat-output artifact."
+            }
             try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/setup | Out-Null; $up = $true; break }
             catch { Start-Sleep -Seconds 5 }
           }
@@ -89,6 +96,16 @@ jobs:
 
       - name: Demo flow against the started app
         run: python scripts/smoke_demo.py http://127.0.0.1:8000
+
+      - name: Save start-windows.bat output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start-windows-bat-output
+          path: |
+            ${{ runner.temp }}\bat-out.txt
+            ${{ runner.temp }}\bat-err.txt
+          if-no-files-found: warn
 
       - name: Stop the app
         if: always()
