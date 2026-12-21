@@ -36,6 +36,26 @@ def telnyx_from_number() -> str:
     return _get("TELNYX_FROM_NUMBER")
 
 
+def sms_provider() -> str:
+    return _get("SMS_PROVIDER", "telnyx").lower() or "telnyx"
+
+
+def aws_region() -> str:
+    return _get("AWS_REGION")
+
+
+def aws_sms_from() -> str:
+    return _get("AWS_SMS_FROM")
+
+
+def aws_access_key_id() -> str:
+    return _get("AWS_ACCESS_KEY_ID")
+
+
+def aws_secret_access_key() -> str:
+    return _get("AWS_SECRET_ACCESS_KEY")
+
+
 def webhook_token() -> str:
     return _get("WEBHOOK_TOKEN")
 

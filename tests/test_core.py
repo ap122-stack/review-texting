@@ -232,6 +232,56 @@ def test_live_requested_without_keys_stays_demo(monkeypatch):
     assert isinstance(sms.get_sender(live_requested=True), sms.MockSender)
 
 
+def fake_aws_env(monkeypatch):
+    monkeypatch.setenv("SMS_PROVIDER", "aws")
+    monkeypatch.setenv("AWS_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_SMS_FROM", "+15555550199")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-fake-id")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-fake-value")
+
+
+def test_aws_is_live_only_when_fully_set_up(monkeypatch):
+    fake_aws_env(monkeypatch)
+    assert isinstance(sms.get_sender(live_requested=True), sms.AwsSender)
+    assert isinstance(sms.get_sender(live_requested=False), sms.MockSender)
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "")
+    assert isinstance(sms.get_sender(live_requested=True), sms.MockSender)
+
+
+def test_unknown_provider_stays_demo(monkeypatch):
+    fake_aws_env(monkeypatch)
+    monkeypatch.setenv("SMS_PROVIDER", "typo")
+    assert isinstance(sms.get_sender(live_requested=True), sms.MockSender)
+
+
+def stubbed_aws_sender(monkeypatch):
+    """A real boto3 client with AWS's replies faked, so no network is used."""
+    from botocore.stub import Stubber
+
+    fake_aws_env(monkeypatch)
+    sender = sms.get_sender(live_requested=True)
+    client = sender._client()
+    monkeypatch.setattr(sender, "_client", lambda: client)
+    return sender, Stubber(client)
+
+
+def test_aws_send_uses_the_expected_request(monkeypatch):
+    sender, stub = stubbed_aws_sender(monkeypatch)
+    stub.add_response("send_text_message", {"MessageId": "aws-123"}, {
+        "DestinationPhoneNumber": FAKE_PHONE, "OriginationIdentity": "+15555550199",
+        "MessageBody": "hello", "MessageType": "TRANSACTIONAL"})
+    with stub:
+        assert sender.send(FAKE_PHONE, "hello") == "aws-123"
+
+
+def test_aws_errors_never_show_the_phone_number(monkeypatch):
+    sender, stub = stubbed_aws_sender(monkeypatch)
+    stub.add_client_error("send_text_message", "ConflictException", f"{FAKE_PHONE} is opted out")
+    with stub, pytest.raises(sms.SmsError) as err:
+        sender.send(FAKE_PHONE, "hello")
+    assert "ConflictException" in str(err.value) and FAKE_PHONE not in str(err.value)
+
+
 # ---------- templates ----------
 def test_template_renders_and_counts_characters():
     text = messaging.render(S.DEFAULT_TEMPLATE, "Alex", "Sample Clinic", "https://g.page/r/abc")

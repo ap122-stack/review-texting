@@ -6,9 +6,9 @@
   <h2>Live or demo mode</h2>
   <p>
     Current mode: <strong>{{ "LIVE: real texts are sent" if cfg.live_mode else "DEMO: nothing is sent" }}</strong>.
-    Telnyx key: {{ "set (ends in " ~ status.key_tail ~ ")" if status.key_set else "NOT set (demo only)" }}.
+    Texting provider: {{ status.name }}. Key: {{ "set (ends in " ~ status.key_tail ~ ")" if status.key_set else "NOT set (demo only)" }}.
     Sending number: {{ "set" if status.number_set else "NOT set" }}.
-    Reply-STOP webhook: {{ "on" if status.webhook_on else "off (replies can be handled manually)" }}.
+    {% if status.name == "Telnyx" %}Reply-STOP webhook: {{ "on" if status.webhook_on else "off (replies can be handled manually)" }}.{% else %}STOP replies are not read by this app: add them in Opt-outs.{% endif %}
   </p>
   {% if cfg.live_mode %}
   <form method="post" action="/settings/live">
