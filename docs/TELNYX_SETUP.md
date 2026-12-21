@@ -56,6 +56,7 @@ TELNYX_FROM_NUMBER=+1XXXXXXXXXX
 ## 8. Expected cost
 
 - About **$11 to $19 per month** at about 1,000 texts, plus carrier and registration fees.
+- **A BAA is not included.** Telnyx's price sheet lists it at $2,500 per month. Confirm with Telnyx Sales.
 - Prices can change. Confirm in the Telnyx portal before you commit.
 
 ## Problems

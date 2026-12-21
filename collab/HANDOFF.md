@@ -15,6 +15,7 @@ A small local app that sends one neutral Google review request text to patients 
 - Collaboration folder (`collab/`): this file and README.md.
 
 ## Not done
+- AWS texting option (`docs/AWS_SETUP.md`): code and tests only. No AWS account, BAA, number or real send yet. STOP replies from AWS must be added by hand.
 - Manual Windows checklist steps: not yet reported back by Anirudh.
 - Real staff test text: not started. Needs Anirudh's explicit approval and his real number, which must never go in the repo.
 - Athena workflow idea (daily patient list, Send button per patient, packaged as an .exe): not started. Open question for Anirudh.

@@ -14,6 +14,7 @@ TEXT_SUFFIXES = {".py", ".html", ".css", ".js", ".md", ".txt", ".bat", ".example
 
 SECRET_PATTERNS = [
     (re.compile(r"\bKEY[0-9A-Za-z_\-]{20,}"), "Telnyx-style API key"),
+    (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), "AWS access key"),
     (re.compile(r"-----BEGIN (RSA |EC |OPENSSH |)?PRIVATE KEY-----"), "private key block"),
     (re.compile(r"(?i)\b(api[_-]?key|secret|password|passwd|token)\s*[=:]\s*['\"]?[A-Za-z0-9/+_\-]{20,}"), "secret assigned a value"),
 ]

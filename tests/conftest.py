@@ -15,6 +15,8 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("RUN_WORKER", "0")
     monkeypatch.setenv("TELNYX_API_KEY", "")
     monkeypatch.setenv("TELNYX_FROM_NUMBER", "")
+    for name in ("SMS_PROVIDER", "AWS_REGION", "AWS_SMS_FROM", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        monkeypatch.setenv(name, "")
     monkeypatch.setenv("WEBHOOK_TOKEN", "test-webhook-token")
     monkeypatch.setenv("HTTPS_ONLY", "0")
     from app import db, main

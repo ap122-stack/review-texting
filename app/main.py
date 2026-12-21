@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import audit, config, db, importer, messaging, parsing, security
+from . import audit, config, db, importer, messaging, parsing, security, sms
 from . import settings as settings_mod
 from . import worker as worker_mod
 from .messaging import MessagingProblem, iso, segment_info
@@ -378,13 +378,7 @@ def create_app() -> FastAPI:
             return denied
         with db.tx() as conn:
             cfg = settings_mod.load(conn)
-        key = config.telnyx_api_key()
-        status = {
-            "key_set": bool(key),
-            "key_tail": key[-4:] if len(key) >= 8 else "",
-            "number_set": bool(config.telnyx_from_number()),
-            "webhook_on": bool(config.webhook_token()),
-        }
+        status = {**sms.provider_status(), "webhook_on": bool(config.webhook_token())}
         chars, segments = segment_info(cfg.message_template)
         rchars, rsegments = segment_info(cfg.reminder_template)
         return _render(request, "settings.html", user, status=status,
@@ -416,8 +410,9 @@ def create_app() -> FastAPI:
         form = await _checked_form(request)
         turn_on = str(form.get("live", "")) == "on"
         if turn_on:
-            if not (config.telnyx_api_key() and config.telnyx_from_number()):
-                _flash(request, "Live mode needs the Telnyx key and number in .env first. Still in demo mode.")
+            provider = sms.provider_status()
+            if not provider["ready"]:
+                _flash(request, f"Live mode needs the {provider['name']} settings in .env first. Still in demo mode.")
                 return _redirect("/settings")
             if str(form.get("confirm", "")) != "yes":
                 _flash(request, "Live mode is OFF. Tick the box to confirm real texts will be sent.")

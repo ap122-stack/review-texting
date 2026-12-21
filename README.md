@@ -10,7 +10,8 @@ A simple tool that texts patients a link to leave your Google review after a vis
 
 ## Monthly cost (estimate)
 
-- Telnyx texting: about **$11 to $19 per month** at about 1,000 texts, plus one-time registration fees.
+- Telnyx texting: about **$11 to $19 per month** at about 1,000 texts, plus one-time registration fees. **This does not include a BAA**, which Telnyx's price sheet lists at $2,500 per month.
+- AWS is a second option: see [docs/AWS_SETUP.md](docs/AWS_SETUP.md). AWS states no fee for its BAA.
 - Prices change. Confirm current prices in your Telnyx account before you commit.
 - This software: free.
 
